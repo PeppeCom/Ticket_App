@@ -8,6 +8,7 @@ interface AuthData {
   token: string | null;
   ruolo: string | null;
   azienda: string | null;
+  nomeUtente?: string | null;
   idAzienda: number | null;
 }
 
@@ -15,11 +16,15 @@ interface AuthData {
   providedIn: 'root',
 })
 export class AuthService {
+  getNomeUtente(): string | null {
+    return this.authSubject.value.nomeUtente || null;
+  }
   private authSubject = new BehaviorSubject<AuthData>({
     token: null,
     ruolo: null,
     azienda: null,
     idAzienda: null,
+    nomeUtente: null,
   });
 
   auth$ = this.authSubject.asObservable();
@@ -55,6 +60,7 @@ export class AuthService {
             ruolo: response.Ruolo || response.ruolo,
             azienda: response.Azienda || response.azienda,
             idAzienda: response.IdAzienda || response.idAzienda,
+            nomeUtente: response.utente || response.utente,
           };
 
           console.log('Salvando in AuthService:', authData); // DEBUG

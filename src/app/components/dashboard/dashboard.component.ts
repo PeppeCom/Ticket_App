@@ -180,6 +180,8 @@ export class DashboardComponent implements OnInit {
 
   openTicket(ticketId: number) {
     console.log('Vai al dettaglio ticket', ticketId);
+    var id = ticketId;
+    this.router.navigate(['/ticket', id]);
   }
 
   onImgError(event: any) {

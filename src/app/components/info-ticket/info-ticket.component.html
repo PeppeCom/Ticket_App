@@ -1,1 +1,121 @@
-<p>info-ticket works!</p>
+<!-- HEADER -->
+<div
+  class="d-flex justify-content-between align-items-center mt-4 mb-4 flex-wrap"
+>
+  <button
+    class="btn btn-outline-secondary d-flex align-items-center gap-2 mb-2 mb-md-0"
+    (click)="tornaAllaDashboard()"
+  >
+    <i class="bi bi-arrow-left"></i> Torna alla Dashboard
+  </button>
+  <div class="text-center flex-grow-1 mt-2">
+    <h4 class="mb-0 fw-bold fs-1 text-primary">Dettaglio Ticket</h4>
+    <small class="text-muted"
+      ><h5>Data Creazione: {{ ticketDate }}</h5></small
+    >
+  </div>
+  <div class="invisible">placeholder</div>
+</div>
+
+<!-- FORM -->
+<div class="card shadow-sm mt-4 order-0 p-4 rounded-4">
+  <form
+    [formGroup]="form"
+    (ngSubmit)="ModificaTicket()"
+    class="needs-validation"
+  >
+    <div class="row g-3">
+      <!-- 1. UTENTE CREATORE (read-only) -->
+      <div class="col-12 col-md-6">
+        <label class="form-label fw-semibold">Utente</label>
+        <input
+          type="text"
+          class="form-control"
+          [value]="nomeUtente"
+          readonly
+          style="background-color: #f8f9fa"
+        />
+      </div>
+
+      <!-- 2. CATEGORIA -->
+      <div class="col-12 col-md-6">
+        <label class="form-label fw-semibold">Categoria</label>
+        <select class="form-select" formControlName="categoria">
+          <option *ngFor="let cat of categorieOptions" [value]="cat">
+            {{ cat }}
+          </option>
+        </select>
+      </div>
+
+      <!-- 3. OGGETTO (SOLO formControlName) -->
+      <div class="col-12">
+        <label class="form-label fw-semibold">Oggetto</label>
+        <input
+          type="text"
+          class="form-control"
+          formControlName="oggetto"
+          readonly
+          style="background-color: #f8f9fa"
+        />
+      </div>
+
+      <!-- 4. STATO -->
+      <div class="col-12 col-md-6">
+        <label class="form-label fw-semibold">Stato</label>
+        <select class="form-select" formControlName="stato">
+          <option value="" disabled>-- Seleziona stato --</option>
+          <option *ngFor="let stato of statiOptions" [value]="stato">
+            {{ stato }}
+          </option>
+        </select>
+      </div>
+
+      <!-- 6. DESCRIZIONE (SOLO formControlName) -->
+      <div class="col-12">
+        <label class="form-label fw-semibold">Descrizione</label>
+        <textarea
+          rows="4"
+          class="form-control"
+          formControlName="descrizione"
+          readonly
+          style="background-color: #f8f9fa"
+        ></textarea>
+      </div>
+
+      <!-- 7. NOME PC -->
+      <div class="col-12 col-md-6">
+        <label class="form-label fw-semibold">Nome PC</label>
+        <input
+          type="text"
+          class="form-control"
+          formControlName="nomePC"
+          readonly
+          style="background-color: #f8f9fa"
+        />
+      </div>
+
+      <!-- 8. RECAPITO TELEFONICO -->
+      <div class="col-12 col-md-6">
+        <label class="form-label fw-semibold">Recapito Telefonico</label>
+        <input
+          type="text"
+          class="form-control"
+          formControlName="telefono"
+          readonly
+          style="background-color: #f8f9fa"
+        />
+      </div>
+
+      <!-- BUTTON (SOLO TECNICI) -->
+      <div class="col-12 text-end mt-4" *ngIf="isTecnico">
+        <button
+          type="submit"
+          class="btn btn-primary px-4 py-2 rounded-3"
+          [disabled]="form.invalid"
+        >
+          <i class="bi bi-save me-2"></i>Salva Modifiche
+        </button>
+      </div>
+    </div>
+  </form>
+</div>

@@ -12,7 +12,7 @@ export interface TicketApiResponse {
   descrizione: string;
   dataCreazione: string;
   stato: string;
-  utenteCreatore: string;
+  nomeUtenteCreatore: string;
   categoria: string;
   nomePC: string;
   recapitoTelefonico: string;
@@ -63,7 +63,7 @@ export class TicketService {
         map((apiTickets: TicketApiResponse[]) =>
           apiTickets.map((apiTicket) => ({
             Id: apiTicket.id,
-            User: apiTicket.utenteCreatore,
+            User: apiTicket.nomeUtenteCreatore,
             Oggetto: apiTicket.oggetto,
             Categoria: apiTicket.categoria,
             Stato: apiTicket.stato,
@@ -79,6 +79,35 @@ export class TicketService {
         catchError((error) => {
           console.error('Errore nel recupero dei ticket:', error);
           throw new Error('Impossibile caricare i ticket. Riprova più tardi.');
+        })
+      );
+  }
+
+  //Get singolo ticket per id
+  getTicketById(id: number): Observable<Ticket> {
+    return this.http
+      .get<TicketApiResponse>(`${this.apiUrl}/${id}`, {
+        headers: this.getHeaders(),
+      })
+      .pipe(
+        tap((response) => {
+          console.log('Risposta backend singolo ticket: ', response); //debug per vedere cosa restituisce il backend
+        }),
+        map((apiTicket: TicketApiResponse) => ({
+          Id: apiTicket.id,
+          User: apiTicket.nomeUtenteCreatore || '',
+          Oggetto: apiTicket.oggetto,
+          Categoria: apiTicket.categoria,
+          Stato: apiTicket.stato,
+          Descrizione: apiTicket.descrizione,
+          NomePC: apiTicket.nomePC || '',
+          RecapitoTelefonico: apiTicket.recapitoTelefonico || '',
+          AziendaUtenteCreatore: apiTicket.aziendaUtenteCreatore,
+          DataCreazione: apiTicket.dataCreazione,
+        })),
+        catchError((error) => {
+          console.error('Errore nel recupero del ticket:', error);
+          throw new Error('Impossibile caricare il ticket. Riprova più tardi.');
         })
       );
   }
