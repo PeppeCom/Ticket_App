@@ -1,0 +1,308 @@
+<div class="d-flex align-items-center justify-content-center vh-100 bg-light">
+  <div
+    class="card shadow-lg border-0 p-4"
+    style="max-width: 400px; width: 100%; border-radius: 1rem"
+  >
+    <div class="card-body">
+      <!-- Header -->
+      @if (!toggleForm) {
+      <div class="text-center mb-4">
+        <i class="bi bi-person-circle text-primary" style="font-size: 3rem"></i>
+        <h4 class="mt-2 text-dark">Benvenuto</h4>
+        <p class="text-muted small mb-0">Accedi al tuo profilo</p>
+      </div>
+      } @else {
+      <div class="text-center mb-4">
+        <i class="bi bi-person-circle text-primary" style="font-size: 3rem"></i>
+        <h4 class="mt-2 text-dark">Registrati</h4>
+        <p class="text-muted small mb-0">Crea il tuo profilo</p>
+      </div>
+      }
+
+      <!-- Messaggio di errore -->
+      @if (errorMessage) {
+      <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        {{ errorMessage }}
+        <button
+          type="button"
+          class="btn-close"
+          (click)="errorMessage = null"
+        ></button>
+      </div>
+      }
+
+      <!-- Form di login -->
+      @if (!toggleForm) {
+      <form [formGroup]="loginForm" (ngSubmit)="onLogin()">
+        <!-- Email -->
+        <div class="mb-3">
+          <label for="email" class="form-label">E-mail</label>
+          <input
+            type="email"
+            id="email"
+            class="form-control"
+            formControlName="email"
+            placeholder="Inserisci la tua e-mail"
+            [ngClass]="{
+              'is-invalid':
+                loginForm.get('email')?.invalid &&
+                (loginForm.get('email')?.touched ||
+                  loginForm.get('email')?.dirty)
+            }"
+          />
+          <div class="invalid-feedback">
+            @if (loginForm.get('email')?.hasError('required')) { Inserisci un
+            indirizzo email. } @else if
+            (loginForm.get('email')?.hasError('email')) { Inserisci un indirizzo
+            email valido. }
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="mb-3">
+          <label for="password" class="form-label">Password</label>
+          <div class="input-group">
+            <input
+              [type]="
+                loginForm.get('showPassword')?.value ? 'text' : 'password'
+              "
+              id="password"
+              class="form-control"
+              formControlName="password"
+              placeholder="Inserisci la tua password"
+              [ngClass]="{
+                'is-invalid':
+                  loginForm.get('password')?.invalid &&
+                  (loginForm.get('password')?.touched ||
+                    loginForm.get('password')?.dirty)
+              }"
+            />
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              (click)="togglePasswordLogin()"
+            >
+              <i
+                class="bi"
+                [ngClass]="
+                  loginForm.get('showPassword')?.value
+                    ? 'bi-eye-slash'
+                    : 'bi-eye'
+                "
+              ></i>
+            </button>
+            <div class="invalid-feedback">
+              @if (loginForm.get('password')?.hasError('required')) { Inserisci
+              la password. } @else if
+              (loginForm.get('password')?.hasError('minlength')) { La password
+              deve essere di almeno 4 caratteri. }
+            </div>
+          </div>
+        </div>
+
+        <!-- Link alla registrazione -->
+        <div class="text-center mb-3">
+          <span>Sei un nuovo utente? </span>
+          <button
+            type="button"
+            class="btn text-primary p-0"
+            (click)="toggleForm = true"
+          >
+            Registrati
+          </button>
+        </div>
+
+        <!-- Bottone di login -->
+        <button
+          type="submit"
+          class="btn btn-primary w-100 py-2"
+          [disabled]="loginForm.invalid || isLoading"
+        >
+          @if (isLoading) {
+          <span
+            class="spinner-border spinner-border-sm me-2"
+            role="status"
+            aria-hidden="true"
+          ></span>
+          Caricamento... } @else {
+          <i class="bi bi-box-arrow-in-right me-2"></i> Accedi }
+        </button>
+      </form>
+      } @else {
+      <form [formGroup]="signupForm" (ngSubmit)="onSignup()">
+        <!-- Nome e Cognome -->
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label for="nome" class="form-label">Nome</label>
+            <input
+              type="text"
+              id="nome"
+              class="form-control"
+              formControlName="nome"
+              placeholder="Inserisci il tuo nome"
+              [ngClass]="{
+                'is-invalid':
+                  signupForm.get('nome')?.invalid &&
+                  (signupForm.get('nome')?.touched ||
+                    signupForm.get('nome')?.dirty)
+              }"
+            />
+            <div class="invalid-feedback">Inserisci nome</div>
+          </div>
+          <div class="col-md-6">
+            <label for="cognome" class="form-label">Cognome</label>
+            <input
+              type="text"
+              id="cognome"
+              class="form-control"
+              formControlName="cognome"
+              placeholder="Inserisci il tuo cognome"
+              [ngClass]="{
+                'is-invalid':
+                  signupForm.get('cognome')?.invalid &&
+                  (signupForm.get('cognome')?.touched ||
+                    signupForm.get('cognome')?.dirty)
+              }"
+            />
+            <div class="invalid-feedback">Inserisci il tuo cognome.</div>
+          </div>
+        </div>
+
+        <!-- Email -->
+        <div class="mb-3">
+          <label for="signupEmail" class="form-label">E-mail</label>
+          <input
+            type="email"
+            id="signupEmail"
+            class="form-control"
+            formControlName="email"
+            placeholder="Inserisci la tua e-mail"
+            [ngClass]="{
+              'is-invalid':
+                signupForm.get('email')?.invalid &&
+                (signupForm.get('email')?.touched ||
+                  signupForm.get('email')?.dirty)
+            }"
+          />
+          <div class="invalid-feedback">
+            @if (signupForm.get('email')?.hasError('required')) { Inserisci un
+            indirizzo email. } @else if
+            (signupForm.get('email')?.hasError('email')) { Inserisci un
+            indirizzo email valido. }
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="mb-3">
+          <label for="signupPassword" class="form-label">Password</label>
+          <div class="input-group">
+            <input
+              [type]="
+                signupForm.get('showPassword')?.value ? 'text' : 'password'
+              "
+              id="signupPassword"
+              class="form-control"
+              formControlName="password"
+              placeholder="Inserisci la tua password"
+              [ngClass]="{
+                'is-invalid':
+                  signupForm.get('password')?.invalid &&
+                  (signupForm.get('password')?.touched ||
+                    signupForm.get('password')?.dirty)
+              }"
+            />
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              (click)="togglePasswordSignup()"
+            >
+              <i
+                class="bi"
+                [ngClass]="
+                  signupForm.get('showPassword')?.value
+                    ? 'bi-eye-slash'
+                    : 'bi-eye'
+                "
+              ></i>
+            </button>
+            <div class="invalid-feedback">
+              @if (signupForm.get('password')?.hasError('required')) { Inserisci
+              la password. } @else if
+              (signupForm.get('password')?.hasError('minlength')) { La password
+              deve essere di almeno 4 caratteri. }
+            </div>
+          </div>
+        </div>
+
+        <!-- Conferma Password -->
+        <div class="mb-3">
+          <label for="confPassword" class="form-label">Conferma Password</label>
+          <div class="input-group">
+            <input
+              [type]="
+                signupForm.get('showPassword')?.value ? 'text' : 'password'
+              "
+              id="confPassword"
+              class="form-control"
+              formControlName="confPassword"
+              placeholder="Conferma la tua password"
+              [ngClass]="{
+                'is-invalid':
+                  signupForm.get('confPassword')?.invalid ||
+                  signupForm.hasError('mismatch')
+              }"
+            />
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              (click)="togglePasswordSignup()"
+            >
+              <i
+                class="bi"
+                [ngClass]="
+                  signupForm.get('showPassword')?.value
+                    ? 'bi-eye-slash'
+                    : 'bi-eye'
+                "
+              ></i>
+            </button>
+            <div class="invalid-feedback">
+              @if (signupForm.get('confPassword')?.hasError('required')) {
+              Conferma la password. } @else if (signupForm.hasError('mismatch'))
+              { Le password non corrispondono. }
+            </div>
+          </div>
+        </div>
+
+        <!-- Link al login -->
+        <div class="text-center mb-3">
+          <span>Hai già un account? </span>
+          <button
+            type="button"
+            class="btn text-primary p-0"
+            (click)="toggleForm = false"
+          >
+            Accedi
+          </button>
+        </div>
+
+        <!-- Bottone di registrazione -->
+        <button
+          type="submit"
+          class="btn btn-primary w-100 py-2"
+          [disabled]="signupForm.invalid || isLoading"
+        >
+          @if (isLoading) {
+          <span
+            class="spinner-border spinner-border-sm me-2"
+            role="status"
+            aria-hidden="true"
+          ></span>
+          Caricamento... } @else {
+          <i class="bi bi-box-arrow-in-right me-2"></i> Registrati }
+        </button>
+      </form>
+      }
+    </div>
+  </div>
+</div>

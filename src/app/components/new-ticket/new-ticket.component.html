@@ -1,0 +1,106 @@
+<div class="container py-4">
+  <!-- HEADER -->
+  <div
+    class="d-flex justify-content-between align-items-center mt-4 mb-4 flex-wrap"
+  >
+    <button
+      class="btn btn-outline-secondary d-flex align-items-center gap-2 mb-2 mb-md-0"
+      (click)="tornaAllaDashboard()"
+      title="Ritorna alla dashboard tickets"
+    >
+      <i class="bi bi-arrow-left"></i>
+    </button>
+    <div class="text-center flex-grow-1 mt-2">
+      <h4 class="mb-0 fw-bold fs-1 text-primary">Creazione Ticket</h4>
+      <small class="text-muted"
+        ><h5>Data Creazione: {{ ticketDate }}</h5></small
+      >
+    </div>
+    <div class="invisible">placeholder</div>
+  </div>
+
+  <!-- FORM -->
+  <div class="card shadow-sm mt-4 order-0 p-4 rounded-4">
+    <form
+      [formGroup]="form"
+      (ngSubmit)="inviaTicket()"
+      class="needs-validation"
+    >
+      <div class="row g-3">
+        <!-- Categoria -->
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Categoria</label>
+          <select class="form-select" formControlName="categoria" [value]="">
+            <option value="" disabled selected>
+              -- Seleziona una categoria --
+            </option>
+            <option>Assistenza hardware e software</option>
+            <option>Assistenza AS400</option>
+            <option>Sviluppo software</option>
+            <option>SAP</option>
+            <option>Acquisto materiali</option>
+            <option>Noleggio PC</option>
+            <option>Assistenza terminalino</option>
+          </select>
+        </div>
+
+        <!-- Oggetto -->
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Oggetto</label>
+          <input
+            type="text"
+            class="form-control"
+            formControlName="oggetto"
+            placeholder="Inserisci oggetto del ticket"
+          />
+        </div>
+
+        <!-- Descrizione -->
+        <div class="col-12">
+          <label class="form-label fw-semibold">Descrizione del problema</label>
+          <textarea
+            rows="4"
+            class="form-control"
+            formControlName="descrizione"
+            placeholder="Descrivi dettagliatamente il problema..."
+          ></textarea>
+        </div>
+
+        <!-- Telefono -->
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Telefono</label>
+          <input
+            type="text"
+            class="form-control"
+            formControlName="telefono"
+            placeholder="Inserisci telefono fisso"
+          />
+        </div>
+
+        <!--Nome PC-->
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Nome PC</label>
+          <input
+            type="text"
+            class="form-control"
+            formControlName="nomePC"
+            placeholder="Inserisci il nome del computer"
+          />
+        </div>
+
+        <!-- Allegato -->
+        <div class="col-12">
+          <label class="form-label fw-semibold">Allega file</label>
+          <input type="file" class="form-control" formControlName="allegato" />
+        </div>
+
+        <!-- Bottone invia -->
+        <div class="col-12 text-end mt-4">
+          <button class="btn btn-primary px-4 py-2 rounded-3" type="submit">
+            <i class="bi bi-send me-2"></i> Invia Ticket
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

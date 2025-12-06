@@ -1,0 +1,216 @@
+<div class="container-fluid py-4">
+  <div class="row justify-content-center">
+    <!-- Sidebar filtro aziende (solo per tecnici) -->
+    @if (userRole === 'Tecnico') {
+    <aside class="col-lg-3 mb-4 mb-lg-0">
+      <div
+        class="d-flex flex-column align-items-start p-3 bg-light rounded-3 shadow-sm"
+      >
+        <button class="btn btn-primary w-100 mb-3" (click)="goToNewTicket()">
+          <i class="bi bi-plus-circle me-2"></i> Nuovo Ticket
+        </button>
+        <h6 class="fw-bold mb-2">Filtra per azienda</h6>
+        <div *ngFor="let company of companies" class="form-check mb-2">
+          <input
+            class="form-check-input"
+            type="checkbox"
+            [id]="company"
+            [checked]="selectedCompanies.includes(company)"
+            (change)="toggleCompany(company)"
+          />
+          <label class="form-check-label" [for]="company">{{ company }}</label>
+        </div>
+      </div>
+    </aside>
+    }
+
+    <!-- Contenuto principale -->
+    <main class="col-lg-9 col-md-10 col-sm-12">
+      <!-- Messaggio di errore -->
+      @if (errorMessage) {
+      <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        {{ errorMessage }}
+        <button
+          type="button"
+          class="btn-close"
+          (click)="errorMessage = null"
+        ></button>
+      </div>
+      }
+
+      <!-- Loading spinner -->
+      @if (isLoading) {
+      <div class="text-center py-5">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Caricamento ticket...</span>
+        </div>
+      </div>
+      } @else {
+
+      <!-- Filtri stato -->
+      <div class="d-flex flex-wrap gap-2 mt-4 mb-4 justify-content-center">
+        <button
+          *ngFor="let status of ticketStatuses"
+          class="btn d-flex flex-column align-items-center justify-content-center me-3 mb-4 px-4 py-3"
+          [ngClass]="'btn-' + status.color"
+          style="
+            width: 135px;
+            height: 80px;
+            font-size: 1rem;
+            border-radius: 8%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+          "
+          (click)="selectedStatus = status.name"
+        >
+          <div class="mb-1 fs-5">{{ status.name }}</div>
+          <div>
+            <span class="fs-6 badge bg-light text-dark">{{
+              status.count
+            }}</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Filtri ricerca + ordinamento -->
+      <div class="ticket-filters mb-5">
+        <div class="row justify-content-center">
+          @if(userRole !=='Tecnico') {
+          <div class="col-auto mb-3 d-flex justify-content-start">
+            <button class="btn btn-primary px-4 py-2" (click)="goToNewTicket()">
+              <i class="bi bi-plus-circle me-2"></i> Nuovo Ticket
+            </button>
+          </div>
+          }
+          <!-- ID Ticket -->
+          <div class="col-md-3 col-sm-6 mb-3 text-center">
+            <input
+              type="text"
+              class="form-control text-center"
+              placeholder="Cerca per ID ticket"
+              [(ngModel)]="searchId"
+            />
+          </div>
+
+          <!-- Nome Utente -->
+          <div class="col-md-3 col-sm-6 mb-3 text-center">
+            <input
+              type="text"
+              class="form-control text-center"
+              placeholder="Cerca per nome utente"
+              [(ngModel)]="searchUser"
+            />
+          </div>
+
+          <!-- Oggetto -->
+          <div class="col-md-3 col-sm-6 mb-3 text-center">
+            <input
+              type="text"
+              class="form-control text-center"
+              placeholder="Cerca per oggetto"
+              [(ngModel)]="searchSubject"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="ticket-sort-icons d-flex align-items-center mb-2">
+        <span class="sort-label me-2">Ordina per:</span>
+
+        <i
+          class="bi bi-ticket sort-icon"
+          [class.bi-sort-numeric-down]="
+            sortField === 'ticketNumber' && sortDirection === 'asc'
+          "
+          [class.bi-sort-numeric-up]="
+            sortField === 'ticketNumber' && sortDirection === 'desc'
+          "
+          title="Ordina per ID ticket"
+          (click)="sortBy('ticketNumber')"
+        ></i>
+
+        <i
+          class="bi bi-calendar-date sort-icon ms-3"
+          [class.bi-sort-numeric-down]="
+            sortField === 'creationDate' && sortDirection === 'asc'
+          "
+          [class.bi-sort-numeric-up]="
+            sortField === 'creationDate' && sortDirection === 'desc'
+          "
+          title="Ordina per data"
+          (click)="sortBy('creationDate')"
+        ></i>
+      </div>
+
+      <!-- Lista Ticket -->
+      <div class="ticket-list">
+        @if (filterTickets().length === 0) {
+        <div class="text-center py-5 text-muted">
+          <i class="bi bi-inbox fs-1 mb-3"></i>
+          <p>Nessun ticket trovato.</p>
+        </div>
+        }
+        <div
+          *ngFor="let ticket of filterTickets()"
+          class="ticket-row p-3 d-flex align-items-center justify-content-between rounded-2 mb-2"
+        >
+          <div class="d-flex align-items-center gap-3 flex-grow-1">
+            <img
+              [src]="
+                'assets/' + ticket.AziendaUtenteCreatore.toLowerCase() + '.png'
+              "
+              alt="Logo {{ ticket.AziendaUtenteCreatore.toLowerCase() }}.png"
+              width="40"
+              height="40"
+              class="rounded-circle border"
+              (error)="onImgError($event)"
+            />
+            <div class="flex-grow-1">
+              <strong class="d-block"
+                >{{ ticket.Id }} - {{ ticket.User }}</strong
+              >
+              <small class="text-muted d-block">{{ ticket.Oggetto }}</small>
+              <small class="text-muted">{{ ticket.DataCreazione }}</small>
+            </div>
+          </div>
+
+          <span class="badge bg-secondary fw-normal me-5">{{
+            ticket.Categoria
+          }}</span>
+
+          <div class="d-flex align-items-center ms-4 gap-2">
+            <button
+              class="btn btn-outline-secondary btn-sm btn-icon"
+              title="Note"
+              (click)="openNotes(ticket.Id)"
+            >
+              <i class="bi bi-chat-dots"></i>
+            </button>
+            <button
+              class="btn btn-outline-info btn-sm btn-icon"
+              title="Note interne"
+              (click)="openInternalNotes(ticket.Id)"
+            >
+              <i class="bi bi-journal-text"></i>
+            </button>
+            <button
+              class="btn btn-outline-warning btn-sm btn-icon"
+              title="Allegati"
+              (click)="openAttachments(ticket.Id)"
+            >
+              <i class="bi bi-paperclip"></i>
+            </button>
+            <button
+              class="btn btn-outline-success btn-sm btn-icon"
+              (click)="openTicket(ticket.Id)"
+            >
+              <i class="bi bi-arrow-right-circle"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+      }
+    </main>
+  </div>
+</div>
